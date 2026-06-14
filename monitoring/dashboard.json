@@ -16,11 +16,11 @@
       "title": "All Services - Live Logs",
       "type": "logs",
       "gridPos": { "x": 0, "y": 0, "w": 24, "h": 8 },
-      "datasource": { "type": "loki", "uid": "loki" },
+      "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
       "targets": [
         {
-          "expr": "{project=\"tourism-app\"}",
-          "legendFormat": "{{service}}",
+          "expr": "{job=\"docker-logs\"}",
+          "legendFormat": "{{container}}",
           "refId": "A"
         }
       ],
@@ -36,14 +36,14 @@
     },
     {
       "id": 2,
-      "title": "Log Volume Per Service",
+      "title": "Log Volume Per Container",
       "type": "timeseries",
       "gridPos": { "x": 0, "y": 8, "w": 12, "h": 8 },
-      "datasource": { "type": "loki", "uid": "loki" },
+      "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
       "targets": [
         {
-          "expr": "sum by (service) (rate({project=\"tourism-app\"}[1m]))",
-          "legendFormat": "{{service}}",
+          "expr": "sum by (container) (rate({job=\"docker-logs\"}[1m]))",
+          "legendFormat": "{{container}}",
           "refId": "A"
         }
       ],
@@ -58,10 +58,10 @@
       "title": "ERROR Logs Only",
       "type": "logs",
       "gridPos": { "x": 12, "y": 8, "w": 12, "h": 8 },
-      "datasource": { "type": "loki", "uid": "loki" },
+      "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
       "targets": [
         {
-          "expr": "{project=\"tourism-app\"} |= \"ERROR\"",
+          "expr": "{job=\"docker-logs\"} |= \"ERROR\"",
           "refId": "A"
         }
       ],
@@ -78,10 +78,10 @@
       "title": "Stakeholders Service Logs",
       "type": "logs",
       "gridPos": { "x": 0, "y": 16, "w": 12, "h": 7 },
-      "datasource": { "type": "loki", "uid": "loki" },
+      "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
       "targets": [
         {
-          "expr": "{service=\"stakeholders-service\"}",
+          "expr": "{job=\"docker-logs\", container=~\".*stakeholder.*\"}",
           "refId": "A"
         }
       ],
@@ -98,10 +98,10 @@
       "title": "Tour Service Logs",
       "type": "logs",
       "gridPos": { "x": 12, "y": 16, "w": 12, "h": 7 },
-      "datasource": { "type": "loki", "uid": "loki" },
+      "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
       "targets": [
         {
-          "expr": "{service=\"tour-service\"}",
+          "expr": "{job=\"docker-logs\", container=~\".*tour.*\"}",
           "refId": "A"
         }
       ],
@@ -118,10 +118,10 @@
       "title": "Blog Service Logs",
       "type": "logs",
       "gridPos": { "x": 0, "y": 23, "w": 12, "h": 7 },
-      "datasource": { "type": "loki", "uid": "loki" },
+      "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
       "targets": [
         {
-          "expr": "{service=\"blog-service\"}",
+          "expr": "{job=\"docker-logs\", container=~\".*blog.*\"}",
           "refId": "A"
         }
       ],
@@ -138,10 +138,10 @@
       "title": "Gateway Logs",
       "type": "logs",
       "gridPos": { "x": 12, "y": 23, "w": 12, "h": 7 },
-      "datasource": { "type": "loki", "uid": "loki" },
+      "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
       "targets": [
         {
-          "expr": "{service=\"gateway\"}",
+          "expr": "{job=\"docker-logs\", container=~\".*gateway.*\"}",
           "refId": "A"
         }
       ],
@@ -155,14 +155,14 @@
     },
     {
       "id": 8,
-      "title": "Error Rate Per Service",
+      "title": "Error Rate Per Container",
       "type": "timeseries",
       "gridPos": { "x": 0, "y": 30, "w": 24, "h": 7 },
-      "datasource": { "type": "loki", "uid": "loki" },
+      "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
       "targets": [
         {
-          "expr": "sum by (service) (rate({project=\"tourism-app\"} |= \"ERROR\" [5m]))",
-          "legendFormat": "{{service}} errors",
+          "expr": "sum by (container) (rate({job=\"docker-logs\"} |= \"ERROR\" [5m]))",
+          "legendFormat": "{{container}} errors",
           "refId": "A"
         }
       ],
