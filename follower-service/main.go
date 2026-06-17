@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"log"
 	"net/http"
 	"os"
@@ -8,8 +9,10 @@ import (
 	"github.com/damjanxp/follower-service/graph"
 	"github.com/damjanxp/follower-service/handlers"
 	"github.com/damjanxp/follower-service/middleware"
+	"github.com/damjanxp/follower-service/telemetry"
 	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
+	"go.opentelemetry.io/contrib/instrumentation/github.com/gin-gonic/gin/otelgin"
 )
 
 func main() {
@@ -17,6 +20,11 @@ func main() {
 	if err := godotenv.Load(); err != nil {
 		log.Println("No .env file found, reading from environment")
 	}
+
+	// Initialize OpenTelemetry tracing
+	ctx := context.Background()
+	shutdownTracer := telemetry.InitTracer(ctx, "follower-service")
+	defer shutdownTracer(ctx)
 
 	// Connect to Neo4j
 	driver, err := graph.ConnectNeo4j()
@@ -33,6 +41,9 @@ func main() {
 
 	// Initialize Gin router
 	router := gin.Default()
+
+	// OpenTelemetry HTTP tracing middleware — must be before auth and routing
+	router.Use(otelgin.Middleware("follower-service"))
 
 	// Health check endpoint (no auth required)
 	router.GET("/health", func(c *gin.Context) {

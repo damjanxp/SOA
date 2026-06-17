@@ -12,11 +12,12 @@ import (
 	"github.com/damjanxp/gateway/middleware"
 	"github.com/damjanxp/gateway/saga"
 	"github.com/gin-gonic/gin"
+	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 )
 
 // ReverseProxy forwards the incoming request to targetURL, appending the original
-// path and query string. It injects X-User-Id and X-User-Role headers from the
-// Gin context (populated by AuthMiddleware) and copies the response back to the client.
+// path and query string. It propagates the W3C traceparent header via otelhttp transport
+// and injects X-User-Id / X-User-Role headers from the JWT context.
 func ReverseProxy(targetURL string) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		// Build the full destination URL
@@ -37,8 +38,14 @@ func ReverseProxy(targetURL string) gin.HandlerFunc {
 			return
 		}
 
-		// Create the outgoing request with the buffered body
-		proxyReq, err := http.NewRequest(c.Request.Method, target.String(), bytes.NewReader(bodyBytes))
+		// Create the outgoing request with the current span context so otelhttp
+		// can inject the traceparent header into the upstream call.
+		proxyReq, err := http.NewRequestWithContext(
+			c.Request.Context(),
+			c.Request.Method,
+			target.String(),
+			bytes.NewReader(bodyBytes),
+		)
 		if err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create proxy request"})
 			return
@@ -62,8 +69,9 @@ func ReverseProxy(targetURL string) gin.HandlerFunc {
 			proxyReq.Header.Set("X-User-Role", role.(string))
 		}
 
-		// Execute the request
-		client := &http.Client{}
+		// otelhttp transport creates a child span for this outgoing call and injects
+		// the traceparent header so the upstream service can continue the trace.
+		client := &http.Client{Transport: otelhttp.NewTransport(http.DefaultTransport)}
 		resp, err := client.Do(proxyReq)
 		if err != nil {
 			c.JSON(http.StatusBadGateway, gin.H{"error": "Failed to reach upstream service"})

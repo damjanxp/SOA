@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  tempo:
+    image: grafana/tempo:2.10.3
+    container_name: tempo
+    command: -config.file=/etc/tempo/tempo-config.yml
+    volumes:
+      - ./tempo-config.yml:/etc/tempo/tempo-config.yml
+      - tempo-data:/var/tempo
+    ports:
+      - "3200:3200"
+    networks:
+      - monitoring-internal
+      - soa-network
+    restart: unless-stopped
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:latest
+    container_name: otel-collector
+    command: ["--config=/etc/otel/otel-collector-config.yml"]
+    volumes:
+      - ./otel-collector-config.yml:/etc/otel/otel-collector-config.yml
+    ports:
+      - "4317:4317"
+      - "4318:4318"
+    depends_on:
+      - tempo
+    networks:
+      - monitoring-internal
+      - soa-network
+    restart: unless-stopped
+
+volumes:
+  tempo-data:
+
+networks:
+  soa-network:
+    external: true
+    name: soa_tourism-network
+  monitoring-internal:
+    external: true
+    name: monitoring_monitoring-internal

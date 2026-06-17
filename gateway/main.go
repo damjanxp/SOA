@@ -1,15 +1,18 @@
 package main
 
 import (
+	"context"
 	"log"
 	"os"
 
 	"github.com/damjanxp/gateway/clients"
 	"github.com/damjanxp/gateway/routes"
 	"github.com/damjanxp/gateway/saga"
+	"github.com/damjanxp/gateway/telemetry"
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
+	"go.opentelemetry.io/contrib/instrumentation/github.com/gin-gonic/gin/otelgin"
 )
 
 func main() {
@@ -17,6 +20,11 @@ func main() {
 	if err := godotenv.Load(); err != nil {
 		log.Println("No .env file found, reading from environment")
 	}
+
+	// Initialize OpenTelemetry tracing
+	ctx := context.Background()
+	shutdownTracer := telemetry.InitTracer(ctx, "gateway")
+	defer shutdownTracer(ctx)
 
 	// Initialize gRPC client for tour-service
 	tourGrpc := clients.NewTourGrpcClient()
@@ -27,6 +35,9 @@ func main() {
 
 	// Initialize Gin router with default middleware (Logger + Recovery)
 	r := gin.Default()
+
+	// OpenTelemetry HTTP tracing middleware — must be before auth and routing
+	r.Use(otelgin.Middleware("gateway"))
 
 	// CORS — allow Angular dev server
 	r.Use(cors.New(cors.Config{

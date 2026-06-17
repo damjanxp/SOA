@@ -1,15 +1,18 @@
 package main
 
 import (
+	"context"
 	"log"
 	"os"
 	"stakeholders-service/handlers"
 	"stakeholders-service/middleware"
 	"stakeholders-service/models"
 	"stakeholders-service/repository"
+	"stakeholders-service/telemetry"
 
 	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
+	"go.opentelemetry.io/contrib/instrumentation/github.com/gin-gonic/gin/otelgin"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 )
@@ -17,6 +20,12 @@ import (
 func main() {
 	// Loaduj .env fajl
 	godotenv.Load()
+
+	// Initialize OpenTelemetry tracing
+	ctx := context.Background()
+	shutdownTracer := telemetry.InitTracer(ctx, "stakeholders-service")
+	defer shutdownTracer(ctx)
+
 	dsn := "host=" + os.Getenv("DB_HOST") +
 		" user=" + os.Getenv("DB_USER") +
 		" password=" + os.Getenv("DB_PASSWORD") +
@@ -37,6 +46,9 @@ func main() {
 	profileHandler := handlers.NewProfileHandler(userRepo)
 
 	r := gin.Default()
+
+	// OpenTelemetry HTTP tracing middleware — must be before auth and routing
+	r.Use(otelgin.Middleware("stakeholders-service"))
 
 	// CORS konfiguracija
 	r.Use(func(c *gin.Context) {

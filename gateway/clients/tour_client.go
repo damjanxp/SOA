@@ -11,6 +11,8 @@ import (
 	"os"
 
 	pb "github.com/damjanxp/gateway/pb/tour"
+	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
+	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 )
@@ -33,7 +35,10 @@ func NewTourGrpcClient() *TourGrpcClient {
 		restURL = "http://tour-service:8080"
 	}
 
-	conn, err := grpc.NewClient(addr, grpc.WithTransportCredentials(insecure.NewCredentials()))
+	conn, err := grpc.NewClient(addr,
+		grpc.WithTransportCredentials(insecure.NewCredentials()),
+		grpc.WithStatsHandler(otelgrpc.NewClientHandler()),
+	)
 	if err != nil {
 		log.Fatalf("Failed to connect to tour-service gRPC at %s: %v", addr, err)
 	}
@@ -43,7 +48,7 @@ func NewTourGrpcClient() *TourGrpcClient {
 		conn:       conn,
 		client:     pb.NewTourServiceClient(conn),
 		restURL:    restURL,
-		httpClient: &http.Client{},
+		httpClient: &http.Client{Transport: otelhttp.NewTransport(http.DefaultTransport)},
 	}
 }
 

@@ -9,6 +9,7 @@ services:
     environment:
       - DB_HOST=postgres-stakeholders
       - DB_PORT=5432
+      - OTEL_EXPORTER_OTLP_ENDPOINT=otel-collector:4317
     depends_on:
       postgres-stakeholders:
         condition: service_healthy
@@ -83,6 +84,7 @@ services:
       - ./follower-service/.env
     environment:
       - NEO4J_URI=bolt://neo4j:7687
+      - OTEL_EXPORTER_OTLP_ENDPOINT=otel-collector:4317
     depends_on:
       neo4j:
         condition: service_healthy
@@ -135,6 +137,7 @@ services:
       - TOUR_SERVICE_URL=http://tour-service:8083
       - TOUR_GRPC_URL=tour-service:9093
       - INTERNAL_SECRET=internal-secret-kt3
+      - OTEL_EXPORTER_OTLP_ENDPOINT=otel-collector:4317
     depends_on:
       - stakeholders-service
       - blog-service
