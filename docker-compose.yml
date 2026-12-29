@@ -112,8 +112,6 @@ services:
     ports:
       - "8083:8083"
       - "9093:9093"
-    env_file:
-      - ./tour-service/.env
     environment:
       - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres-tours:5432/tours_db
       - SPRING_DATASOURCE_USERNAME=postgres
