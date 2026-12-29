@@ -1,6 +1,16 @@
-/node_modules
-/node_modules
-.idea/
+# env files, copy .env.example instead
+.env
+*.env
+
+node_modules/
+dist/
+.angular/
+target/
 bin/
 *.exe
-*.env
+*.class
+
+.idea/
+.vs/
+.vscode/
+*.iml
