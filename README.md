@@ -5,7 +5,7 @@ Microservices app for booking tours. Team project from university, team of 4 (Da
 ## What I worked on
 
 - **API gateway** (Go, Gin): routing, JWT check, gRPC client for the tour service and the saga for publishing a tour
-- **Follower service** (Go, Neo4j): follow, unfollow and recommendations
+- **Follower service** (Go, Neo4j): the first version, with follow, unfollow and follower lists
 - **Tour service** (Java, Spring Boot): gRPC server, transport times, part of the validation
 - Comments and blog creation, and a part of the Angular frontend
 
